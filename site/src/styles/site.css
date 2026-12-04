@@ -3,7 +3,7 @@
  *
  * It is still a static page with no client JavaScript, but it is no longer a separate-looking
  * site: the palette, type stack, page width and chrome come from the app's own token file
- * (imported across the tree), and the top bar and footer mirror web/src/components/SiteHeader
+ * (imported across the tree), and the top bar and footer mirror web/src/components/AppHeader
  * and SiteFooter. A reference page on the same origin should not feel like a different product
  * just because it must render for a crawler.
  */
@@ -80,7 +80,7 @@ a {
   padding: 0 24px;
 }
 
-/* ---------- The public top bar (mirror of SiteHeader) ---------- */
+/* ---------- The top bar (mirror of AppHeader) ---------- */
 
 header.site {
   position: sticky;
@@ -143,7 +143,7 @@ header.site .inner {
   flex: 1;
 }
 
-/* The anonymous action, exactly the hairline pill SiteHeader renders for a signed-out visitor. */
+/* The drive action, exactly the hairline pill AppHeader renders for an anonymous visitor. */
 .header-action {
   display: inline-flex;
   align-items: center;

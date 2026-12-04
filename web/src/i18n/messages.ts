@@ -134,7 +134,6 @@ const en = {
   "nav.public": "Public pages",
   "nav.appDocs": "App docs",
   "nav.signIn": "Sign in",
-  "nav.openDrive": "Open the drive",
 
   "home.kicker": "A personal data foundation",
   "home.title": "Everything about you, kept in a place that's yours.",
@@ -729,7 +728,6 @@ const zh: Record<MessageKey, string> = {
   "nav.public": "公开页面",
   "nav.appDocs": "App 文档",
   "nav.signIn": "登录",
-  "nav.openDrive": "打开网盘",
 
   "home.kicker": "个人数据基座",
   "home.title": "关于你的一切，都放在自己的地方。",

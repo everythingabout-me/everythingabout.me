@@ -32,6 +32,19 @@ async function requireUser(): Promise<AuthUser> {
 }
 
 /**
+ * The session for a public page. It decides the header's brand destination and account slot,
+ * never access: a failed read is signed-out rather than an error page, because `/`, `/apps`
+ * and the legal pages have to stay readable when the account service is not.
+ */
+async function optionalUser(): Promise<AuthUser | null> {
+  try {
+    return await api.me();
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The browser used to keep the open directory in ?path=. Send those bookmarks (and the old
  * /drive/* URLs) to the file address instead of losing them.
  */
@@ -106,15 +119,7 @@ export const router = createBrowserRouter([
      */
     path: "/",
     element: <HomePage />,
-    loader: async (): Promise<{ user: AuthUser | null }> => {
-      try {
-        return { user: await api.me() };
-      } catch {
-        // A public page must stay readable when the account service is unhappy. The session
-        // only chooses the label of the primary action; the content below it does not need one.
-        return { user: null };
-      }
-    },
+    loader: async (): Promise<{ user: AuthUser | null }> => ({ user: await optionalUser() }),
     ...pageBoundary,
   },
   {
@@ -219,11 +224,13 @@ export const router = createBrowserRouter([
   {
     path: "/privacy",
     element: <LegalPage documentKey="privacy" />,
+    loader: async (): Promise<{ user: AuthUser | null }> => ({ user: await optionalUser() }),
     ...pageBoundary,
   },
   {
     path: "/terms",
     element: <LegalPage documentKey="terms" />,
+    loader: async (): Promise<{ user: AuthUser | null }> => ({ user: await optionalUser() }),
     ...pageBoundary,
   },
   {

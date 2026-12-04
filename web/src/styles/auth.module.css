@@ -11,24 +11,6 @@
   flex-direction: column;
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--text);
-}
-
-.brandMark {
-  display: block;
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
 .loadingMark {
   display: block;
   width: 32px;

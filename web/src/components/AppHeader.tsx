@@ -5,35 +5,54 @@ import { BrandMark } from "./BrandMark";
 import styles from "./AppHeader.module.css";
 
 /**
- * The top bar for every signed-in page: the brand is the drive root, the account chip is the
- * way into settings. There is no navigation list here on purpose — signed-in pages show content
- * and everything that is not content lives in one settings page, so a second row of links would
- * only repeat entry points the brand and the chip already provide.
+ * The one top bar, on every page and in every session state. The shell is always the same —
+ * brand, the app-docs link, the account slot — and only two things change with the session:
  *
- * The public front door is `/`, not the drive. The brand still goes to `/files/` because, once
- * signed in, the drive root is the page people mean by "home"; the public home is where a
- * visitor without a session lands, and `SiteHeader` is its public twin.
+ *   - signed in: the brand is the drive root (`/files/`) and the slot is the account chip;
+ *   - signed out: the brand is the public home (`/`) and the slot is the sign-in link.
  *
- * Page tools such as search and upload stay in the page body.
+ * `showAction={false}` is for the sign-in page, where a "sign in" button next to the form is
+ * noise; the bar is otherwise identical, so the page still reads as the same site.
+ *
+ * The docs link is a plain <a>: `/apps` is the static Astro build, not an SPA route, so a
+ * React Router <Link> would fall through to the catch-all instead of loading the document.
  */
-export function AppHeader({ user }: { user: AuthUser }) {
+export function AppHeader({
+  user,
+  showAction = true,
+}: {
+  user: AuthUser | null;
+  showAction?: boolean;
+}) {
   return (
     <header className={styles.topbar}>
       <div className={styles.topbarInner}>
-        <Link className={styles.brand} to="/files/" title={t("nav.home")}>
+        <Link className={styles.brand} to={user ? "/files/" : "/"} title={t("nav.home")}>
           <BrandMark className={styles.brandMark} />
           <span className={styles.brandText}>{t("app.name")}</span>
         </Link>
 
+        <nav className={styles.nav} aria-label={t("nav.public")}>
+          <a className={styles.navLink} href="/apps/">
+            {t("nav.appDocs")}
+          </a>
+        </nav>
+
         <div className={styles.spacer} />
 
-        <AccountLink user={user} />
+        {user ? (
+          <AccountLink user={user} />
+        ) : showAction ? (
+          <Link className={styles.signIn} to="/login">
+            {t("nav.signIn")}
+          </Link>
+        ) : null}
       </div>
     </header>
   );
 }
 
-/** The account chip, shared with `SiteHeader` so both top bars end the same way. */
+/** The account chip. It is the rightmost item in every signed-in state. */
 export function AccountLink({ user }: { user: AuthUser }) {
   return (
     <Link

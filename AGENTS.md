@@ -198,8 +198,8 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
   missing-asset rule; the rest of the namespace belongs to the app. **`/` is the public home**: an SPA
   route that reads the session only to label its action, never to gate the page, because the site already
   has public pages (`/apps`, `/privacy`, `/terms`) and an entrance that redirects every stranger to
-  `/login` hides them. It may not fetch or describe the tree; the drive still lives at `/files/…` behind
-  the session. The one static exception to the SPA is `/apps`:
+  `/login` hides them. The session there chooses the header's brand target and action, nothing else.
+  It may not fetch or describe the tree; the drive still lives at `/files/…` behind the session. The one static exception to the SPA is `/apps`:
   the public app-data-export documentation, built by `site/` and served by `webui` from `dist/apps` with
   directory-index resolution for that prefix only. It has to be server-rendered — the crawlers and
   assistants it exists for mostly do not run JS, and a client-rendered docs page is an empty shell under a
@@ -330,12 +330,18 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
   `ApiError`; do not call `fetch` directly in a page. File calls use plain resources/Problem Details.
   Browser storage SDKs/STS are retired; integrations use the configured API origin and keep SDKs/credentials
   server-side. Class A/B transfer grants are the narrow exception documented below.
+- `AppHeader` is the only top bar. It renders on every SPA page — public, signed in, and the sign-in
+  screen — and `Base.astro` mirrors it for the static docs, so the site never changes shell as the
+  session changes. Signed in, the brand is the drive root
+  (`/files/`) and the slot is the account chip; signed out, the brand is `/` and the slot is sign-in;
+  `/login` passes `showAction={false}` because its form is the action. A public route reads the session
+  through `optionalUser()` (never `requireUser`), so a failed read costs the label, not the page.
 - Styling: the design tokens live in `src/styles/tokens.css` (warm paper feel + blue accent + automatic
   light/dark via `prefers-color-scheme`); `globals.css` imports it for the app, and
   `site/src/styles/site.css` imports the same file for the public docs, because both are one product on
   one origin. Page layouts use `*.module.css`. **No Tailwind, no CSS-in-JS.** The docs' `Base.astro` mirrors
-  the SPA's `SiteHeader`/`SiteFooter` by hand — it must render with JavaScript off — so a change to the
-  public chrome is two edits, not one.
+  the SPA's `AppHeader`/`SiteFooter` by hand — it must render with JavaScript off, and a static page cannot
+  know the session — so a change to the public chrome is two edits, not one.
 - Drive addresses are built only by `web/src/filesPath.ts`: `filesHref` writes `/files/…` and
   `filesRoutePath` reads the logical path back, so no page hand-encodes the prefix. There is no per-account
   base to thread through link builders: every signed-in account's tree is at `/files`.

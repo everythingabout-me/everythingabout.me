@@ -1,8 +1,8 @@
 import { Link, useLoaderData } from "react-router";
 import type { AuthUser } from "../api/client";
+import { AppHeader } from "../components/AppHeader";
 import { BrandMark } from "../components/BrandMark";
 import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
 import { t } from "../i18n";
 import styles from "./HomePage.module.css";
 
@@ -24,7 +24,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <title>{t("meta.homeTitle")}</title>
-      <SiteHeader user={user} />
+      <AppHeader user={user} />
 
       <main className={styles.main}>
         <section className={styles.hero}>

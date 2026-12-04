@@ -7,7 +7,8 @@ import styles from "./SiteFooter.module.css";
  * screen, so the three public surfaces end the same way the app docs do (site/'s Base.astro
  * mirrors this markup — it renders without JavaScript and cannot import a React component).
  *
- * Like SiteHeader, `/apps` is a plain <a>: it is a static document outside the SPA router.
+ * Like AppHeader's docs link, `/apps` is a plain <a>: it is a static document outside the
+ * SPA router.
  */
 export function SiteFooter() {
   return (

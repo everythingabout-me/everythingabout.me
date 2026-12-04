@@ -1,5 +1,7 @@
+import { useLoaderData } from "react-router";
+import type { AuthUser } from "../api/client";
+import { AppHeader } from "../components/AppHeader";
 import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
 import { t, type MessageKey } from "../i18n";
 import { legalDocument, type LegalDocumentKey } from "./legal/documents";
 import styles from "./LegalPage.module.css";
@@ -12,19 +14,19 @@ const titles: Record<LegalDocumentKey, MessageKey> = {
 /**
  * A public document page: no account required, so it can be linked from anywhere.
  *
- * It borrows the public chrome (header and footer) rather than carrying its own brand row, so
- * a policy opened from the sign-in screen or from the home page is visibly the same site. The
- * header gets no session: this page never asks who is reading it, and the drive link works for
- * both a signed-in reader and a stranger.
+ * It reads the session only so the shared bar ends the same way it does on the home page —
+ * account chip or sign-in — and so the brand goes to the drive for a signed-in reader. The
+ * document itself never depends on that answer.
  */
 export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey }) {
   const doc = legalDocument(documentKey);
   const title = t(titles[documentKey]);
+  const { user } = useLoaderData() as { user: AuthUser | null };
 
   return (
     <div className={styles.page}>
       <title>{`${title} · ${t("app.name")}`}</title>
-      <SiteHeader />
+      <AppHeader user={user} />
       <main className={styles.main}>
         <article className={styles.article}>
           <h1 className={styles.title}>{title}</h1>

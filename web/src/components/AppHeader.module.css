@@ -1,4 +1,6 @@
-/* One top bar for every signed-in page: the brand (home) and the account (settings). */
+/* One top bar for every page and session state: brand, the app-docs link, and the account
+   slot. Only the account slot's content and the brand's destination change with the session;
+   the geometry, type and hairlines do not. */
 
 .topbar {
   position: sticky;
@@ -101,21 +103,15 @@
   }
 }
 
-/* The wordmark is the only thing left that says what this is: it stays until it cannot fit. */
+/* The wordmark stays on every page and at every width: it is the product's name, and with the
+   nav link next to it there is still room once the account email is dropped. */
 @media (max-width: 520px) {
-  .brandText,
   .email {
     display: none;
   }
 }
 
-/* ---------- Public header (SiteHeader) ---------- */
-
-/*
- * The signed-in bar has no navigation; the public one has exactly one link, because the app
- * docs are the only public product surface. It sits next to the brand instead of under it so
- * the public and signed-in bars keep the same height and the same single row.
- */
+/* One docs link, next to the brand rather than under it, so every bar stays a single row. */
 .nav {
   display: flex;
   align-items: center;
@@ -161,20 +157,9 @@
   color: var(--text);
 }
 
-/* ---------- Public header on narrow screens ---------- */
-
-/*
- * The signed-in bar can drop the wordmark because the avatar is still there; the public bar
- * cannot, because a stranger has no other way to learn the product's name — the only other
- * item is one docs link. So the public brand keeps its wordmark, and the nav link gives way on
- * the narrowest phones instead.
- */
-@media (max-width: 520px) {
-  .brandPublic .brandText {
-    display: inline;
-  }
-}
-
+/* Below this the wordmark, the docs link and the account slot cannot coexist; the wordmark
+   wins because it says what the page is. The docs link is still in the footer, and on the
+   docs pages in the crumbs. */
 @media (max-width: 380px) {
   .nav {
     display: none;
