@@ -150,8 +150,8 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
 | `backend/internal/timeline/` + `events/` | The stream: analyze → group → score → narrate, stored as `events` |
 | `backend/internal/auth/` `emailcode/` `mail/` | Verification codes, passwords, sessions, API tokens, SES |
 | `sql/` | Forward-only migrations, run in filename order |
-| `web/src/` | React 19 + Vite + React Router 8; styling is CSS Modules |
-| `site/` | Astro static site for the public app data-export docs at `/apps`; content is one Markdown file per app, validated at build |
+| `web/src/` | React 19 + Vite + React Router 8; the public home (`/`) and the drive; styling is CSS Modules |
+| `site/` | Astro static site for the public app data-export docs at `/apps`, sharing the app's tokens and public chrome; content is one Markdown file per app, validated at build |
 | `docs/` | API and design docs; read these before changing semantics |
 
 ## Backend conventions
@@ -195,7 +195,11 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
   claim, rename or keep redirecting — `usernames` was deleted in sql/060, and no route, id or token keys
   off an account name. The tree is mounted under the fixed `/files` prefix rather than at `/` so a folder
   named `settings` cannot shadow an app route and a top-level `README.md` cannot trip the SPA's
-  missing-asset rule; the rest of the namespace belongs to the app. The one static exception is `/apps`:
+  missing-asset rule; the rest of the namespace belongs to the app. **`/` is the public home**: an SPA
+  route that reads the session only to label its action, never to gate the page, because the site already
+  has public pages (`/apps`, `/privacy`, `/terms`) and an entrance that redirects every stranger to
+  `/login` hides them. It may not fetch or describe the tree; the drive still lives at `/files/…` behind
+  the session. The one static exception to the SPA is `/apps`:
   the public app-data-export documentation, built by `site/` and served by `webui` from `dist/apps` with
   directory-index resolution for that prefix only. It has to be server-rendered — the crawlers and
   assistants it exists for mostly do not run JS, and a client-rendered docs page is an empty shell under a
@@ -317,22 +321,28 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
 ## Frontend conventions
 
 - Pure SPA, no SSR. Routing is a React Router data router (`router.tsx`); page data comes from `loader`, and
-  logged-out requests `throw redirect("/login")`. The public docs site in `site/` is deliberately not part
-  of the SPA: those pages must render without JavaScript, so they are a separate Astro build rather than
-  another route in `web/`.
+  logged-out requests to a signed-in route `throw redirect("/login")`. `/`, `/privacy` and `/terms` are
+  public routes and must not gate on a session. Signing in lands in `/files`, not on the public home: the
+  form exists to open the tree. The public docs site in `site/` is deliberately not part of the SPA: those
+  pages must render without JavaScript, so they are a separate Astro build rather than another route in
+  `web/`.
 - Every request goes through `src/api/client.ts` (the single exit), which unwraps the envelope and raises
   `ApiError`; do not call `fetch` directly in a page. File calls use plain resources/Problem Details.
   Browser storage SDKs/STS are retired; integrations use the configured API origin and keep SDKs/credentials
   server-side. Class A/B transfer grants are the narrow exception documented below.
-- Styling: global tokens live in `src/styles/globals.css` (warm paper feel + blue accent + automatic
-  light/dark via `prefers-color-scheme`); page layouts use `*.module.css`. **No Tailwind, no CSS-in-JS.**
+- Styling: the design tokens live in `src/styles/tokens.css` (warm paper feel + blue accent + automatic
+  light/dark via `prefers-color-scheme`); `globals.css` imports it for the app, and
+  `site/src/styles/site.css` imports the same file for the public docs, because both are one product on
+  one origin. Page layouts use `*.module.css`. **No Tailwind, no CSS-in-JS.** The docs' `Base.astro` mirrors
+  the SPA's `SiteHeader`/`SiteFooter` by hand — it must render with JavaScript off — so a change to the
+  public chrome is two edits, not one.
 - Drive addresses are built only by `web/src/filesPath.ts`: `filesHref` writes `/files/…` and
   `filesRoutePath` reads the logical path back, so no page hand-encodes the prefix. There is no per-account
   base to thread through link builders: every signed-in account's tree is at `/files`.
 - i18n: the locale is chosen once at module load from the browser language (zh / en), with no switcher. New
   copy must be added to both the `en` and `zh` entries in `messages.ts`; a missing key fails `tsc`. Never
   hard-code Chinese UI copy.
-- Take fonts, spacing, radii, and shadows from the variables in `globals.css`; `--danger` is only for
+- Take fonts, spacing, radii, and shadows from the variables in `tokens.css`; `--danger` is only for
   irreversible actions.
 - Keep the first-paint bundle small: dynamically import heavy dependencies.
 - **Human-readable sizes are decimal**: `1 KB = 1000 bytes`, labels `KB/MB/GB/TB`, never KiB — the

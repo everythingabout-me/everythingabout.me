@@ -131,6 +131,31 @@ const en = {
   "nav.accountSettings": "Account settings",
   "nav.accountSettingsFor": "Account settings: {email}",
   "nav.home": "Back to home",
+  "nav.public": "Public pages",
+  "nav.appDocs": "App docs",
+  "nav.signIn": "Sign in",
+  "nav.openDrive": "Open the drive",
+
+  "home.kicker": "A personal data foundation",
+  "home.title": "Everything about you, kept in a place that's yours.",
+  "home.lead":
+    "Files, photos and records live in one account that's yours. Folders and filenames stay as they are, and any tool can open them; the database is only an index that can be rebuilt from the files.",
+  "home.start": "Sign in or create an account",
+  "home.openDrive": "Open the drive",
+  "home.featuresLabel": "What it is",
+  "home.featureFilesTitle": "Files are files",
+  "home.featureFilesText":
+    "Original folders, original names, original bytes. No format that only this service can read.",
+  "home.featureStreamTitle": "One stream, organized for you",
+  "home.featureStreamText":
+    "What you add is sorted by time and type — no tagging, and no deciding which folder it belongs in.",
+  "home.featureStorageTitle": "Your own storage",
+  "home.featureStorageText":
+    "Bytes live in your own object storage or NAS. When you leave, you take the same tree with you.",
+  "home.docsTitle": "Get your data out of other apps",
+  "home.docsText":
+    "WeChat, Gmail, Google Photos and more. Every guide spells out the steps, the files you get, and what the app still won't hand over.",
+  "home.docsCta": "Browse app export guides",
 
   "time.justNow": "just now",
   "time.lessThanMinute": "in less than a minute",
@@ -560,9 +585,11 @@ const en = {
   "legal.privacy": "Privacy Policy",
   "legal.terms": "Terms of Service",
   "legal.updated": "Last updated {date}",
-  "legal.backHome": "Back to the app",
+
+  "footer.copyright": "© {year} Everything About Me",
 
   "meta.description": "A personal data foundation",
+  "meta.homeTitle": "Everything About Me · A personal data foundation",
   "meta.settingsTitle": "Settings · Everything About Me",
   "meta.loginCodeTitle": "Sign in · Everything About Me",
   "meta.loginPasswordTitle": "Sign in · Everything About Me",
@@ -699,6 +726,29 @@ const zh: Record<MessageKey, string> = {
   "nav.accountSettings": "账户设置",
   "nav.accountSettingsFor": "账户设置：{email}",
   "nav.home": "回到首页",
+  "nav.public": "公开页面",
+  "nav.appDocs": "App 文档",
+  "nav.signIn": "登录",
+  "nav.openDrive": "打开网盘",
+
+  "home.kicker": "个人数据基座",
+  "home.title": "关于你的一切，都放在自己的地方。",
+  "home.lead":
+    "文件、照片和记录，都在一个属于你的账号里。目录和文件名保持原样，任何工具都能打开；数据库只是索引，丢了也能从文件重建。",
+  "home.start": "登录 / 开始使用",
+  "home.openDrive": "打开网盘",
+  "home.featuresLabel": "它是什么",
+  "home.featureFilesTitle": "文件就是文件",
+  "home.featureFilesText": "原始目录、原始文件名、原始内容。不锁格式，也不依赖这个服务才能读。",
+  "home.featureStreamTitle": "一条自动整理的流",
+  "home.featureStreamText":
+    "上传的东西按时间和类型排成一条流，不用打标签，也不用想它该归到哪个文件夹。",
+  "home.featureStorageTitle": "存储是你自己的",
+  "home.featureStorageText": "文件放在你自己的对象存储或 NAS 里。要带走时，拿到的就是那棵原样的树。",
+  "home.docsTitle": "把数据从别的 App 里拿回来",
+  "home.docsText":
+    "微信、Gmail、Google Photos……每份文档都写清操作步骤、会拿到什么文件，以及哪些数据其实拿不到。",
+  "home.docsCta": "浏览 App 数据导出文档",
 
   "time.justNow": "刚刚",
   "time.lessThanMinute": "不到 1 分钟后",
@@ -1115,9 +1165,11 @@ const zh: Record<MessageKey, string> = {
   "legal.privacy": "隐私政策",
   "legal.terms": "服务条款",
   "legal.updated": "最后更新：{date}",
-  "legal.backHome": "返回应用",
+
+  "footer.copyright": "© {year} Everything About Me",
 
   "meta.description": "个人数据基座",
+  "meta.homeTitle": "Everything About Me · 个人数据基座",
   "meta.settingsTitle": "设置 · Everything About Me",
   "meta.loginCodeTitle": "登录 / 注册 · Everything About Me",
   "meta.loginPasswordTitle": "密码登录 · Everything About Me",

@@ -108,3 +108,75 @@
     display: none;
   }
 }
+
+/* ---------- Public header (SiteHeader) ---------- */
+
+/*
+ * The signed-in bar has no navigation; the public one has exactly one link, because the app
+ * docs are the only public product surface. It sits next to the brand instead of under it so
+ * the public and signed-in bars keep the same height and the same single row.
+ */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: 6px;
+  min-width: 0;
+}
+
+.navLink {
+  color: var(--text-2);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: color 0.14s var(--ease);
+}
+
+.navLink:hover {
+  color: var(--text);
+}
+
+/* The anonymous action. A hairline pill, not the ink button: signing in is one of two things
+   a visitor may want, and the page body already carries the primary call to action. */
+.signIn {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.14s var(--ease),
+    border-color 0.14s var(--ease),
+    color 0.14s var(--ease);
+}
+
+.signIn:hover {
+  background: var(--hover);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+/* ---------- Public header on narrow screens ---------- */
+
+/*
+ * The signed-in bar can drop the wordmark because the avatar is still there; the public bar
+ * cannot, because a stranger has no other way to learn the product's name — the only other
+ * item is one docs link. So the public brand keeps its wordmark, and the nav link gives way on
+ * the narrowest phones instead.
+ */
+@media (max-width: 520px) {
+  .brandPublic .brandText {
+    display: inline;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    display: none;
+  }
+}

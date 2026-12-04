@@ -19,6 +19,7 @@ import { GeneralSettings } from "./pages/settings/GeneralSettings";
 import { StorageSettings } from "./pages/settings/StorageSettings";
 import { StorageProviderSettings } from "./pages/settings/StorageProviderSettings";
 import { StreamPage } from "./pages/StreamPage";
+import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { LoadingFallback } from "./pages/LoadingFallback";
 import { RouteError } from "./pages/RouteError";
@@ -95,12 +96,25 @@ const pageBoundary = {
 
 export const router = createBrowserRouter([
   {
-    // Home is the drive's own address. The tree is mounted under /files, so this redirect is
-    // all the site root owes anyone; it does not check the session first, because the drive
-    // route does that and a brand click must not spend an /api/auth/me round trip being told
-    // what it already knows.
+    /*
+     * The public front door. It reads the session only to label its primary action (open the
+     * drive vs sign in) and never redirects: `/` used to send everyone to `/files`, which sent
+     * anyone without a session to `/login`, so the site had no public face even though `/apps`,
+     * `/privacy` and `/terms` are public. A login form is not a home page, and the docs need an
+     * entrance a stranger and a crawler can follow. The drive still has its own address at
+     * `/files/…`; only the account's session says whose tree it is.
+     */
     path: "/",
-    loader: async () => redirect(filesHref("/")),
+    element: <HomePage />,
+    loader: async (): Promise<{ user: AuthUser | null }> => {
+      try {
+        return { user: await api.me() };
+      } catch {
+        // A public page must stay readable when the account service is unhappy. The session
+        // only chooses the label of the primary action; the content below it does not need one.
+        return { user: null };
+      }
+    },
     ...pageBoundary,
   },
   {
@@ -219,9 +233,10 @@ export const router = createBrowserRouter([
       {
         path: "/login",
         element: <LoginPage />,
-        // Someone already signed in should not see the login page again
+        // Someone already signed in should not see the login page again. Send them to the
+        // drive, which is what signing in is for; `/` is the public page now.
         loader: async () => {
-          if (await api.me()) throw redirect("/");
+          if (await api.me()) throw redirect(filesHref("/"));
           return null;
         },
       },

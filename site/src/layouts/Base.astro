@@ -24,6 +24,7 @@ const {
 const site = Astro.site ?? new URL("https://everythingabout.me");
 const canonical = new URL(canonicalPath, site);
 const fullTitle = `${title} · Everything About Me`;
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -47,17 +48,40 @@ const fullTitle = `${title} · Everything About Me`;
     {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
   </head>
   <body>
+    <!--
+      The public top bar mirrors the SPA's SiteHeader (web/src/components/SiteHeader.tsx): the
+      same 56px sticky row, brand mark and wordmark, one docs link, and one action. It cannot
+      import that component — this page has to be readable with JavaScript off — so the two are
+      kept identical by hand, and their shared values come from the same imported token file.
+      The brand goes to "/", the public home, not to "/apps/": the docs are one public page, not
+      the whole site. The action is the drive; a signed-out visitor goes through /login from there.
+    -->
     <header class="site">
-      <div class="wrap">
-        <a class="brand" href="/apps/">Everything About Me</a>
-        <nav>
+      <div class="inner">
+        <a class="brand" href="/">
+          <img src="/logo.svg" alt="" width="20" height="20" />
+          <span>Everything About Me</span>
+        </a>
+        <nav class="site-nav">
           <a href="/apps/">App 文档</a>
-          <a href={new URL("/files/", site).href}>打开网盘</a>
         </nav>
+        <div class="spacer"></div>
+        <a class="header-action" href="/files/">打开网盘</a>
       </div>
     </header>
     <main class="wrap">
       <slot />
     </main>
+    <!-- Mirrors web/src/components/SiteFooter.tsx. -->
+    <footer class="site">
+      <div class="inner">
+        <p class="note">© {year} Everything About Me</p>
+        <nav>
+          <a href="/apps/">App 文档</a>
+          <a href="/privacy">隐私政策</a>
+          <a href="/terms">服务条款</a>
+        </nav>
+      </div>
+    </footer>
   </body>
 </html>

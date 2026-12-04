@@ -1,0 +1,248 @@
+/*
+ * The public home. The same paper, ink, hairlines and 1080px measure as every other page; the
+ * only thing it adds is scale — the one screen that has room to say what the product is.
+ */
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  max-width: 760px;
+  padding: 88px 0 72px;
+}
+
+/* The mark is the one place the brand's red and blue appear; everything else stays on the
+   paper/ink ramp. Decorative: the wordmark in the header already names the product. */
+.mark {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 28px;
+}
+
+.kicker {
+  margin: 0 0 16px;
+  color: var(--text-3);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(34px, 5vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.032em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 58ch;
+  margin: 22px 0 0;
+  color: var(--text-2);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 32px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 0.14s var(--ease),
+    opacity 0.14s var(--ease);
+}
+
+.primary:hover {
+  background: color-mix(in srgb, var(--btn-bg) 88%, var(--btn-fg));
+}
+
+.primary:active {
+  transform: scale(0.995);
+}
+
+.secondary {
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+  transition:
+    color 0.14s var(--ease),
+    text-decoration-color 0.14s var(--ease);
+}
+
+.secondary:hover {
+  color: var(--text);
+  text-decoration-color: var(--text-2);
+}
+
+/* ---------- What it is ---------- */
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.feature {
+  min-width: 0;
+  padding: 30px 28px 36px 0;
+}
+
+.feature + .feature {
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
+}
+
+.index {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.featureTitle {
+  margin: 14px 0 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+.featureText {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+/* ---------- The public docs ---------- */
+
+.docs {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 60px 0 88px;
+}
+
+.docsCopy {
+  max-width: 560px;
+}
+
+.docsTitle {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.docsText {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+.docsLink {
+  flex: none;
+  padding-bottom: 3px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.14s var(--ease);
+}
+
+.docsLink:hover {
+  color: var(--blue-ink);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .hero {
+    padding: 64px 0 56px;
+  }
+
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature {
+    padding: 24px 0 28px;
+  }
+
+  .feature + .feature {
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .docs {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 44px 0 64px;
+  }
+}
+
+@media (max-width: 560px) {
+  .main {
+    padding: 0 18px;
+  }
+
+  .hero {
+    padding: 48px 0 44px;
+  }
+
+  .mark {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 22px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+
+  .docsTitle {
+    font-size: 19px;
+  }
+}

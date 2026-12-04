@@ -203,11 +203,23 @@ The key sits directly on the path (`drive/<userID>/Photos/2024/a.jpg`), which me
 - The upload queue and selected Files remain in memory during folder navigation within the current Files page/document. Refresh/close discards the queue; reopening starts empty, without restored failed tasks or File reselection. A browser-native beforeunload warning is registered while queued, waiting, uploading or finalizing tasks remain. Same-page retries retain idempotency keys and verify receipt hashes; cancellation reconciles the same session/Operation. No unload-time abort API is required. The current user's old `eam.uploads.v1:<owner>` localStorage record is removed without executing it; owner-scoped pending delete identities remain independent. Durable backend recovery/expiry and accepted Operations continue unchanged. Apply all forward migrations, including `024_file_uploads.sql`, before starting the new binary.
 - Search matches both the filename and the full path, and each result shows its directory on the right
 - New directories use an inline input, and deletion has a confirmation dialog (it is permanent)
-- One shared top bar on every signed-in page: the brand (which is the way home) on the left, the account chip (which opens settings) on the right, and the file page's search and upload actions in the page body. There is no navigation list: `/` is the files, `/settings` is everything else
+- One shared top bar on every signed-in page: the brand (which goes to the drive root) on the left, the account chip (which opens settings) on the right, and the file page's search and upload actions in the page body. There is no navigation list there: `/files` is the drive, `/settings` is everything else. **The public home is `/`**, with a public twin of the same bar (`SiteHeader`) for `/`, the legal pages and the docs
 - `/settings` is one page with a left section list and the selected section on the right: **General** (the account, its email and password, sign out), **Connect** (apps, tokens, save links, recent activity), **Storage** (providers, backups, index sync)
 - The current folder or file is the URL itself (`/files/...`), so you can refresh straight into it; a copied `/f/<id>` link redirects to wherever that entry lives now, and old `/drive?path=...` links redirect
-- Frontend routes: `/files` (file browser at the root), `/files/<path>` (folder or file detail), `/f/<id>` (stable entry link), `/stream` (timeline, URL only), `/open?url=` (the `web+eam://` handler), `/settings` (General), `/settings/connect`, `/settings/storage`, `/login` (code sign-in, `?mode=password` goes straight to password sign-in); `/` redirects to `/files`, and old `/drive?path=...`, `/account` and `/connect` URLs redirect too
+- Frontend routes: `/` (public home: what the product is, the way into the drive, and the app docs), `/apps/` (public export guides, built by `site/` — a real page, not an SPA route), `/privacy` and `/terms` (public legal pages), `/files` (file browser at the root), `/files/<path>` (folder or file detail), `/f/<id>` (stable entry link), `/stream` (timeline, URL only), `/open?url=` (the `web+eam://` handler), `/settings` (General), `/settings/connect`, `/settings/storage`, `/login` (code sign-in, `?mode=password` goes straight to password sign-in); old `/drive?path=...`, `/account` and `/connect` URLs redirect too. Signing in lands in `/files`, not on the public home
 - **Addresses outside the browser**: `web+eam:///files/<path>` is what a browser can register (Settings → Connect → Register; the HTML rule only allows custom schemes that start with `web+`), and `eam:///files/<path>` needs a native bundle because the OS resolves schemes through LaunchServices, not a web page. [scripts/eam-scheme](scripts/eam-scheme/README.md) builds that bundle for macOS
+
+## Public pages
+
+`/` is the public home: what the product is, a way in (sign in, or open the drive when the session
+already exists), and the app export docs. `/apps/`, `/privacy` and `/terms` are public too. None of
+them requires a session; `/files`, `/stream` and `/settings` do, and a signed-out visit to those
+redirects to `/login` (signing in lands in `/files`).
+
+Why `/` is not a redirect to `/files`: the site's only entrance used to be `/login`, so a stranger —
+or a crawler following a `/apps` link — never saw the product or the public docs. A login form is not
+a front page. The drive keeps its own address and still lives entirely behind the session; nothing
+about the tree is published by this change.
 
 ## Public app documentation (`/apps`)
 
@@ -217,6 +229,11 @@ The key sits directly on the path (`drive/<userID>/Photos/2024/a.jpg`), which me
 - **Why a separate build**: the pages exist to be read without JavaScript. Crawlers and assistants mostly
   do not execute JS, so an SPA route would publish an empty shell under a canonical URL. Astro emits plain
   HTML, and a doc page ships no client JavaScript at all.
+- **Same chrome as the app**: `site/src/styles/site.css` imports `web/src/styles/tokens.css`, and
+  `Base.astro` mirrors the SPA's `SiteHeader` and `SiteFooter` (same 56px bar, brand mark, one docs link,
+  one drive action, same footer links). The mirror is kept by hand because those pages must render with
+  JavaScript off, but the palette, type and page width come from the one shared file, so the docs cannot
+  drift into a second-looking product.
 - **Why it merges into `web/dist`**: one origin, one sitemap, one deploy. `make build` runs Vite first
   (it empties `dist`) and `docs-build` second, copying `site/dist` over it. `make docs-build` refuses to run
   before `web/dist` exists rather than producing a tree the next build deletes.

@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import { BrandMark } from "../components/BrandMark";
+import { SiteFooter } from "../components/SiteFooter";
+import { SiteHeader } from "../components/SiteHeader";
 import { t, type MessageKey } from "../i18n";
 import { legalDocument, type LegalDocumentKey } from "./legal/documents";
 import styles from "./LegalPage.module.css";
@@ -9,24 +9,22 @@ const titles: Record<LegalDocumentKey, MessageKey> = {
   terms: "legal.terms",
 };
 
-/** A public document page: no account required, so it can be linked from anywhere. */
+/**
+ * A public document page: no account required, so it can be linked from anywhere.
+ *
+ * It borrows the public chrome (header and footer) rather than carrying its own brand row, so
+ * a policy opened from the sign-in screen or from the home page is visibly the same site. The
+ * header gets no session: this page never asks who is reading it, and the drive link works for
+ * both a signed-in reader and a stranger.
+ */
 export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey }) {
   const doc = legalDocument(documentKey);
   const title = t(titles[documentKey]);
-  const otherKey: LegalDocumentKey = documentKey === "privacy" ? "terms" : "privacy";
 
   return (
     <div className={styles.page}>
       <title>{`${title} · ${t("app.name")}`}</title>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          <BrandMark className={styles.brandMark} />
-          <span>{t("app.name")}</span>
-        </Link>
-        <Link to="/" className={styles.back}>
-          {t("legal.backHome")}
-        </Link>
-      </header>
+      <SiteHeader />
       <main className={styles.main}>
         <article className={styles.article}>
           <h1 className={styles.title}>{title}</h1>
@@ -51,16 +49,9 @@ export function LegalPage({ documentKey }: { documentKey: LegalDocumentKey }) {
               ) : null}
             </section>
           ))}
-          <footer className={styles.footer}>
-            <Link to={`/${otherKey}`} className={styles.footerLink}>
-              {t(titles[otherKey])}
-            </Link>
-            <Link to="/" className={styles.footerLink}>
-              {t("legal.backHome")}
-            </Link>
-          </footer>
         </article>
       </main>
+      <SiteFooter />
     </div>
   );
 }

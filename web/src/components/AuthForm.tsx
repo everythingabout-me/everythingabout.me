@@ -71,8 +71,9 @@ export function AuthForm({ initialMode = "code" }: { initialMode?: Mode }) {
       } else {
         await api.loginWithPassword(email, password);
       }
-      // The session is an httpOnly cookie; the loader re-confirms it when we navigate back to /
-      navigate("/", { replace: true });
+      // The session is an httpOnly cookie. Signing in leads into the drive, not to the public
+      // home: the form exists to open the tree, and `/` no longer redirects there.
+      navigate("/files/", { replace: true });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : t("error.operationFailed"));
       setBusy(false);
