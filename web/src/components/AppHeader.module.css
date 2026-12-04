@@ -1,4 +1,4 @@
-/* One top bar for every page and session state: brand, the export-guides link, and the account
+/* One top bar for every page and session state: brand, the Import link, and the account
    slot. Only the account slot's content and the brand's destination change with the session;
    the geometry, type and hairlines do not. */
 
@@ -157,7 +157,7 @@
   color: var(--text);
 }
 
-/* Below this the wordmark, the export-guides link and the account slot cannot coexist; the wordmark
+/* Below this the wordmark, the Import link and the account slot cannot coexist; the wordmark
    wins because it says what the page is. The link is still in the footer, and on the
    docs pages in the crumbs. */
 @media (max-width: 380px) {

@@ -50,7 +50,7 @@ const year = new Date().getFullYear();
   <body>
     <!--
       The top bar mirrors the SPA's AppHeader (web/src/components/AppHeader.tsx): the
-      same 56px sticky row, brand mark and wordmark, one export-guides link, and one action. It cannot
+      same 56px sticky row, brand mark and wordmark, one Import link, and one action. It cannot
       import that component — this page has to be readable with JavaScript off — so the two are
       kept identical by hand, and their shared values come from the same imported token file.
       The brand goes to "/", the public home, not to "/apps/": the docs are one public page, not
@@ -64,7 +64,7 @@ const year = new Date().getFullYear();
         </a>
         <div class="spacer"></div>
         <nav class="site-nav">
-          <a href="/apps/">导出指南</a>
+          <a href="/apps/">Import</a>
         </nav>
         <a class="header-action" href="/files/">打开网盘</a>
       </div>
@@ -77,7 +77,7 @@ const year = new Date().getFullYear();
       <div class="inner">
         <p class="note">© {year} Everything About Me</p>
         <nav>
-          <a href="/apps/">导出指南</a>
+          <a href="/apps/">Import</a>
           <a href="/privacy">隐私政策</a>
           <a href="/terms">服务条款</a>
         </nav>
