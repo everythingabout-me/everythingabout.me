@@ -1,0 +1,142 @@
+---
+import Base from "../../layouts/Base.astro";
+import { render } from "astro:content";
+import {
+  loadApps,
+  groupSteps,
+  dateOnly,
+  appHref,
+  appMarkdownHref,
+  docTitle,
+  PLATFORM_LABELS,
+  CATEGORY_LABELS,
+  EXPORTABILITY,
+  articleJsonLd,
+  howToJsonLd,
+  breadcrumbJsonLd,
+  type AppDoc,
+} from "../../lib/catalog";
+
+export async function getStaticPaths() {
+  const apps = await loadApps();
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: AppDoc };
+const { Content } = await render(app);
+
+const data = app.data;
+const stepGroups = groupSteps(app);
+const all = await loadApps();
+const linked = data.related
+  .map((slug) => all.find((other) => other.id === slug))
+  .filter((other): other is AppDoc => Boolean(other));
+// Explicit links first: a family that shares one export route (the Google products all go
+// through Takeout) is what a reader wants next, and those apps sit in different categories.
+const related =
+  linked.length > 0
+    ? linked
+    : all.filter((other) => other.id !== app.id && other.data.category === data.category).slice(0, 5);
+const site = Astro.site ?? new URL("https://everythingabout.me");
+const title = docTitle(app);
+---
+
+<Base
+  title={title}
+  description={data.summary}
+  path={appHref(app.id)}
+  markdownPath={appMarkdownHref(app.id)}
+  jsonLd={[articleJsonLd(app), howToJsonLd(app), breadcrumbJsonLd(app)]}
+  type="article"
+>
+  <p class="crumbs">
+    <a href="/apps/">App 数据导出文档</a>
+    <span> / {CATEGORY_LABELS[data.category]}</span>
+  </p>
+
+  <h1>{title}</h1>
+  <p class="lead">{data.summary}</p>
+
+  <p class="meta">
+    <span class={`status ${data.exportability}`}>
+      <i aria-hidden="true" />
+      {EXPORTABILITY[data.exportability].label}
+    </span>
+    <span>{data.platforms.map((platform) => PLATFORM_LABELS[platform]).join(" · ")}</span>
+    <span>更新于 {dateOnly(data.updatedAt)}</span>
+  </p>
+
+  <h2 id="steps">操作步骤</h2>
+  {
+    stepGroups.map((group) => (
+      <div class="step-group">
+        {stepGroups.length > 1 ? <h3>{group.label}</h3> : null}
+        <ol class="steps">
+          {group.steps.map((step) => (
+            <li>
+              <span class="step-action">{step.action}</span>
+              {step.note ? <span class="step-note">{step.note}</span> : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+    ))
+  }
+
+  <h2 id="outputs">你会得到什么</h2>
+  <table>
+    <thead>
+      <tr><th>内容</th><th>格式</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      {
+        data.outputs.map((output) => (
+          <tr>
+            <td>{output.label}</td>
+            <td>{output.format}</td>
+            <td>{output.note ?? "—"}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <h2 id="gotchas">注意</h2>
+  <ul class="plain">
+    {data.gotchas.map((gotcha) => <li>{gotcha}</li>)}
+  </ul>
+
+  {app.body ? <Content /> : null}
+
+  <h2 id="sources">来源</h2>
+  <ul class="plain sources">
+    {
+      data.sources.map((source) => (
+        <li>
+          <a href={source.url} rel="noopener">{source.title}</a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="callout">
+    <p>导出完把文件拖进网盘，它就留在你自己的目录里了，之后可以按文件、按时间翻。</p>
+    <p><a class="button" href={new URL("/files/", site).href}>打开网盘上传</a></p>
+  </div>
+
+  {
+    related.length > 0 ? (
+      <>
+        <h2 id="related">{linked.length > 0 ? "相关文档" : "同类的其他文档"}</h2>
+        <ul class="plain">
+          {related.map((other) => (
+            <li>
+              <a href={appHref(other.id)}>{other.data.name}</a>
+              <span class="app-meta"> · {other.data.summary.slice(0, 40)}…</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : null
+  }
+</Base>

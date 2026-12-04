@@ -1,0 +1,29 @@
+# Everything About Me — the app data export docs live under /apps. They are meant to be
+# crawled and quoted, including by assistants: the whole point is that someone can hand a
+# page to an agent and have it followed. The app itself (drive, settings, share links) is
+# private and has nothing to index.
+User-agent: *
+Allow: /
+Disallow: /files
+Disallow: /settings
+Disallow: /login
+Disallow: /stream
+Disallow: /f/
+Disallow: /s/
+Disallow: /api/
+
+# Explicit allow: a crawler that is blocked here can never cite the page, and citation is
+# the reason these docs exist.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://everythingabout.me/sitemap.xml

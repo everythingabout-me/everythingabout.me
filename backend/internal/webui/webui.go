@@ -1,4 +1,5 @@
-// Package webui serves the built frontend and does the SPA fallback for React Router.
+// Package webui serves the built frontend, the public documentation subtree, and does the
+// SPA fallback for React Router.
 package webui
 
 import (
@@ -10,6 +11,25 @@ import (
 
 	"everythingabout.me/backend/internal/httpx"
 )
+
+// docsPrefix is the one static subtree with directory semantics: the public app
+// documentation built by site/ (Astro) and merged into dist/apps. It is a literal rather than
+// a setting because the alternative — deciding from the filesystem whether a path is a page —
+// would give /files/... directory-index behavior too, and the /files rule (a path below the
+// first segment is a drive address, never a file on disk) is the one this handler exists to
+// keep. A docs URL that was not built is a 404, never the SPA: serving index.html for it
+// would hand a crawler an empty shell under a canonical URL.
+const docsPrefix = "/apps"
+
+// docsAssetsPrefix holds the hashed Astro assets. astro.config.mjs pins build.assets to this
+// prefix so the app's own /assets/ stays untouched and one cache rule covers the docs build.
+const docsAssetsPrefix = docsPrefix + "/_astro/"
+
+// Public docs may be cached at the edge: the page is identical for every visitor, so edge
+// traffic must not reach Go, while an hour of staleness on a reference page costs nothing.
+// The SPA's index.html deliberately keeps no-cache, because a deploy has to take effect at
+// once.
+const docsHTMLCacheControl = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"
 
 type Handler struct {
 	root string
@@ -47,12 +67,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	if clean != "/" {
 		if info, err := os.Stat(full); err == nil && !info.IsDir() {
-			if strings.HasPrefix(clean, "/assets/") {
-				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			} else {
-				w.Header().Set("Cache-Control", "no-cache")
-			}
-			http.ServeFile(w, r, full)
+			h.serveFile(w, r, clean, full)
+			return
+		}
+		if isDocs(clean) {
+			h.serveDocs(w, r, clean, full)
 			return
 		}
 		// A missing top-level file with an extension is an asset and must 404 rather than
@@ -66,6 +85,54 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.serveIndex(w, r)
+}
+
+func isDocs(clean string) bool {
+	return clean == docsPrefix || strings.HasPrefix(clean, docsPrefix+"/")
+}
+
+func (h *Handler) serveFile(w http.ResponseWriter, r *http.Request, clean, full string) {
+	switch {
+	case strings.HasPrefix(clean, "/assets/"), strings.HasPrefix(clean, docsAssetsPrefix):
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	case strings.HasSuffix(clean, ".md"):
+		// The Markdown twin is the form an assistant reads. The system mime table is not
+		// guaranteed to know .md, and text/plain would lose the "this is Markdown" signal.
+		w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+	default:
+		w.Header().Set("Cache-Control", "no-cache")
+	}
+	http.ServeFile(w, r, full)
+}
+
+// serveDocs resolves a documentation address to its directory index, and only there: the
+// directory form is the canonical URL (the Astro build emits apps/<slug>/index.html), so the
+// non-slash form redirects once instead of serving the same page under two addresses.
+func (h *Handler) serveDocs(w http.ResponseWriter, r *http.Request, clean, full string) {
+	info, err := os.Stat(full)
+	if err != nil || !info.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	if !strings.HasSuffix(r.URL.Path, "/") {
+		redirect(w, r, clean+"/")
+		return
+	}
+	index := filepath.Join(full, "index.html")
+	if info, err := os.Stat(index); err != nil || info.IsDir() {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", docsHTMLCacheControl)
+	http.ServeFile(w, r, index)
+}
+
+func redirect(w http.ResponseWriter, r *http.Request, target string) {
+	u := *r.URL
+	u.Path = target
+	u.RawPath = ""
+	http.Redirect(w, r, u.RequestURI(), http.StatusMovedPermanently)
 }
 
 // missingAsset reports paths that are assets by shape: one segment ending in an

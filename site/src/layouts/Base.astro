@@ -1,0 +1,63 @@
+---
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Canonical path, e.g. "/apps/wechat/". */
+  path: string;
+  jsonLd?: unknown[];
+  /** Path of the Markdown twin, advertised as rel=alternate so an agent can ask for it. */
+  markdownPath?: string;
+  type?: "website" | "article";
+}
+
+const {
+  title,
+  description,
+  path: canonicalPath,
+  jsonLd = [],
+  markdownPath,
+  type = "website",
+} = Astro.props;
+
+const site = Astro.site ?? new URL("https://everythingabout.me");
+const canonical = new URL(canonicalPath, site);
+const fullTitle = `${title} · Everything About Me`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    {markdownPath ? <link rel="alternate" type="text/markdown" href={new URL(markdownPath, site).href} /> : null}
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Everything About Me" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/apps/">Everything About Me</a>
+        <nav>
+          <a href="/apps/">App 文档</a>
+          <a href={new URL("/files/", site).href}>打开网盘</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+  </body>
+</html>

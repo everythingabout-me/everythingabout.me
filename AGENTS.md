@@ -94,12 +94,12 @@ The test is blunt: if deleting the paragraph would not change what anyone builds
 
 ## Running it
 
-Prerequisites: Go 1.26+, Node 20.19+, Postgres. Local development also needs a COS bucket and a Tencent
+Prerequisites: Go 1.26+, Node 22.23+ (Astro 7, used by the docs build), Postgres. Local development also needs a COS bucket and a Tencent
 Cloud sub-account key pair.
 
 ```bash
 cp .env.example .env    # fill in DATABASE_URL / COS_*; never commit .env
-make install            # go mod download + frontend npm install
+make install            # go mod download + npm install (web and site)
 make migrate            # apply pending sql/*.sql migrations in filename order
 make dev                # backend :8080 + Vite :5173 (/api is proxied)
 ```
@@ -110,8 +110,8 @@ Common commands:
 |---|---|---|
 | `make dev` | Run the Go backend and Vite together | Postgres + COS |
 | `make server` | Backend only (also serves the frontend if `web/dist` exists) | Same |
-| `make build` | Build `web/dist`, then compile `bin/eam` | None (needs node_modules) |
-| `make test` | `go test ./...` + `tsc --noEmit`; Postgres-backed tests skip and are counted | None |
+| `make build` | Build `web/dist`, merge the docs site into it, then compile `bin/eam` | None (needs node_modules) |
+| `make test` | `go test ./...` + `tsc --noEmit` + the docs build; Postgres-backed tests skip and are counted | None |
 | `make test-pg` | Go tests with the Postgres-backed suite required; fails instead of skipping when the URL is unset | Postgres (disposable, `CREATEDB`) |
 | `make fmt` | `gofmt -w` the backend | None |
 | `make migrate` | Create / upgrade tables | Postgres |
@@ -151,6 +151,7 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
 | `backend/internal/auth/` `emailcode/` `mail/` | Verification codes, passwords, sessions, API tokens, SES |
 | `sql/` | Forward-only migrations, run in filename order |
 | `web/src/` | React 19 + Vite + React Router 8; styling is CSS Modules |
+| `site/` | Astro static site for the public app data-export docs at `/apps`; content is one Markdown file per app, validated at build |
 | `docs/` | API and design docs; read these before changing semantics |
 
 ## Backend conventions
@@ -194,7 +195,13 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
   claim, rename or keep redirecting — `usernames` was deleted in sql/060, and no route, id or token keys
   off an account name. The tree is mounted under the fixed `/files` prefix rather than at `/` so a folder
   named `settings` cannot shadow an app route and a top-level `README.md` cannot trip the SPA's
-  missing-asset rule; the rest of the namespace belongs to the app. `/f/<id>` remains the stable pointer
+  missing-asset rule; the rest of the namespace belongs to the app. The one static exception is `/apps`:
+  the public app-data-export documentation, built by `site/` and served by `webui` from `dist/apps` with
+  directory-index resolution for that prefix only. It has to be server-rendered — the crawlers and
+  assistants it exists for mostly do not run JS, and a client-rendered docs page is an empty shell under a
+  canonical URL — and the prefix is a literal in `webui`, never inferred from "this path is a directory on
+  disk": that inference would give `/files/Photos` a directory listing and break the drive-address rule.
+  `/f/<id>` remains the stable pointer
   to one entry (it resolves the id, because a pasted path dies on the next rename) and share links for
   other people remain `/s/<code>`. Revisit this if a URL ever has to address *another* account's data:
   that is a sharing model, not an address, and it belongs in the access contract instead.
@@ -310,7 +317,9 @@ while its tests were skipping. CI (`.github/workflows/test.yml`) runs `make migr
 ## Frontend conventions
 
 - Pure SPA, no SSR. Routing is a React Router data router (`router.tsx`); page data comes from `loader`, and
-  logged-out requests `throw redirect("/login")`.
+  logged-out requests `throw redirect("/login")`. The public docs site in `site/` is deliberately not part
+  of the SPA: those pages must render without JavaScript, so they are a separate Astro build rather than
+  another route in `web/`.
 - Every request goes through `src/api/client.ts` (the single exit), which unwraps the envelope and raises
   `ApiError`; do not call `fetch` directly in a page. File calls use plain resources/Problem Details.
   Browser storage SDKs/STS are retired; integrations use the configured API origin and keep SDKs/credentials

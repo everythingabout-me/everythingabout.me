@@ -1,0 +1,224 @@
+---
+import Base from "../../layouts/Base.astro";
+import { loadApps, collectionJsonLd, appHref, EXPORTABILITY } from "../../lib/catalog";
+
+// `loadApps` already orders by category then name, so the grid is one flat list: a heading per
+// category made a small catalogue look like a column of lonely cards, and the category is
+// something to browse later (its own page), not a filter row to read past every visit.
+const apps = await loadApps();
+const description =
+  apps.length > 0
+    ? `把常见 App 里的数据导出来：${apps.length} 份逐步操作文档，写清每一步的菜单路径、会拿到什么文件、以及哪些数据拿不到。`
+    : "把常见 App 里的数据导出来：逐步操作文档，写清每一步的菜单路径、会拿到什么文件、以及哪些数据拿不到。";
+---
+
+<Base
+  title="App 数据导出文档"
+  description={description}
+  path="/apps/"
+  jsonLd={[collectionJsonLd(apps)]}
+>
+  <h1>App 数据导出文档</h1>
+  <form class="search" role="search" onsubmit="return false">
+    <input
+      id="q"
+      type="search"
+      placeholder="搜 App 名称，例如 微信、Gmail、weixin"
+      aria-label="搜索 App 和导出方法"
+      autocomplete="off"
+    />
+  </form>
+  <p class="hint" data-status aria-live="polite"></p>
+
+  <section id="results" hidden aria-label="搜索结果">
+    <h2>搜索结果<span class="count" data-count></span></h2>
+    <ul class="grid" id="results-grid"></ul>
+  </section>
+  <p class="empty" hidden>没有匹配的 App。换个说法，或者搜它的英文名。</p>
+
+  <ul class="grid" id="browse">
+    {
+      apps.map((app) => (
+        <li class="cell" data-slug={app.id}>
+          <a class="card" href={appHref(app.id)}>
+            <span class="tile">
+              <img
+                src={`/apps/icons/${app.data.icon}.svg`}
+                alt=""
+                width="34"
+                height="34"
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="name">{app.data.name}</span>
+            <span class={`status ${app.data.exportability}`}>
+              <i aria-hidden="true" />
+              {EXPORTABILITY[app.data.exportability].label}
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+
+  <script
+    type="application/json"
+    id="exportability-labels"
+    set:html={JSON.stringify(EXPORTABILITY)}
+  />
+<script>
+  // Progressive enhancement: everything above is server-rendered, so a crawler (or a browser
+  // without JS) gets the full grid and every link. With JS a query replaces the grid with a
+  // ranked one built from /apps/search.json, which also covers the words a doc does not show —
+  // the steps, the outputs, the gotchas.
+  type Doc = {
+    slug: string;
+    name: string;
+    icon: string;
+    exportability: string;
+    platforms: string[];
+    aliases: string[];
+    summary: string;
+    text: string;
+    say: string;
+  };
+
+  const input = document.querySelector<HTMLInputElement>("#q");
+  const browse = document.querySelector<HTMLUListElement>("#browse");
+  const results = document.querySelector<HTMLElement>("#results");
+  const grid = document.querySelector<HTMLUListElement>("#results-grid");
+  const empty = document.querySelector<HTMLElement>(".empty");
+  const counter = document.querySelector<HTMLElement>("[data-count]");
+  const status = document.querySelector<HTMLElement>("[data-status]");
+  const labelsRaw = document.querySelector<HTMLScriptElement>("#exportability-labels")?.textContent;
+  const labels: Record<string, { label: string }> = labelsRaw ? JSON.parse(labelsRaw) : {};
+
+  if (input && browse && results && grid) {
+    let index: Promise<Doc[]> | null = null;
+    let latest = 0;
+    let timer = 0;
+
+    const loadIndex = (): Promise<Doc[]> => {
+      index ??= fetch("/apps/search.json")
+        .then((response) => (response.ok ? response.json() : { docs: [] }))
+        .then((body: { docs: Doc[] }) => body.docs)
+        .catch(() => []);
+      return index;
+    };
+
+    const termsOf = (query: string): string[] =>
+      query.toLowerCase().split(/\s+/).filter((term) => term.length > 0);
+
+    /** -1 when a term matches nothing; higher is a better match. */
+    const score = (doc: Doc, terms: string[]): number => {
+      const name = doc.name.toLowerCase();
+      const named = `${doc.name} ${doc.aliases.join(" ")}`.toLowerCase();
+      const say = doc.say.toLowerCase();
+      const summary = doc.summary.toLowerCase();
+      const text = doc.text.toLowerCase();
+      let total = 0;
+      for (const term of terms) {
+        if (name === term) total += 120;
+        else if (named.includes(term)) total += 60;
+        else if (say.includes(term)) total += 55;
+        else if (summary.includes(term)) total += 25;
+        else if (text.includes(term)) total += 10;
+        else return -1;
+      }
+      return total;
+    };
+
+    const cardFor = (doc: Doc): HTMLLIElement => {
+      const cell = document.createElement("li");
+      cell.className = "cell";
+
+      const link = document.createElement("a");
+      link.className = "card";
+      link.href = `/apps/${doc.slug}/`;
+
+      const tile = document.createElement("span");
+      tile.className = "tile";
+      const image = document.createElement("img");
+      image.src = `/apps/icons/${doc.icon}.svg`;
+      image.alt = "";
+      image.width = 34;
+      image.height = 34;
+      image.loading = "lazy";
+      image.decoding = "async";
+      tile.append(image);
+
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = doc.name;
+
+      const badge = document.createElement("span");
+      badge.className = `status ${doc.exportability}`;
+      const dot = document.createElement("i");
+      dot.setAttribute("aria-hidden", "true");
+      badge.append(dot, labels[doc.exportability]?.label ?? "");
+
+      link.append(tile, name, badge);
+      cell.append(link);
+      return cell;
+    };
+
+    const syncUrl = (query: string): void => {
+      const url = new URL(location.href);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    };
+
+    /** No query: the server-rendered grid as it is. */
+    const showBrowse = (): void => {
+      browse.hidden = false;
+      results.hidden = true;
+      if (empty) empty.hidden = true;
+      if (status) status.textContent = "";
+    };
+
+    const update = async (): Promise<void> => {
+      const query = input.value.trim();
+      const terms = termsOf(query);
+      syncUrl(query);
+      if (terms.length === 0) {
+        showBrowse();
+        return;
+      }
+      if (status) status.textContent = "搜索中…";
+      const ticket = ++latest;
+      const docs = await loadIndex();
+      if (ticket !== latest) return;
+
+      const hits = docs
+        .map((doc) => ({ doc, score: score(doc, terms) }))
+        .filter((hit) => hit.score >= 0)
+        .sort((a, b) => b.score - a.score || a.doc.name.localeCompare(b.doc.name, "zh-Hans-CN"));
+
+      grid.replaceChildren(...hits.map((hit) => cardFor(hit.doc)));
+      if (counter) counter.textContent = String(hits.length);
+      if (empty) empty.hidden = hits.length > 0;
+      browse.hidden = true;
+      results.hidden = hits.length === 0;
+      if (status) status.textContent = "";
+    };
+
+    input.addEventListener("input", () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void update(), 120);
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        input.value = "";
+        void update();
+      }
+    });
+
+    const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
+    if (initialQuery) input.value = initialQuery;
+    void update();
+  }
+</script>
+</Base>

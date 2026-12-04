@@ -1,5 +1,9 @@
 # No trailing slash: ignores both real directories and the node_modules symlink in worktrees
 node_modules
+# Astro's generated types and content store (site/), rebuilt on every build
+.astro/
+# Icons extracted from thesvg by site/scripts/icons.mjs
+site/public/apps/icons/
 dist/
 
 # Go

@@ -1,0 +1,516 @@
+/* The docs site has its own look: it is a public reference, not the drive. Warm paper,
+   one accent, no cards, no shadows — the type and the rules do the work. */
+:root {
+  color-scheme: light dark;
+  --paper: #fbf9f4;
+  --ink: #1b1813;
+  --muted: #6d675c;
+  --line: #e3ddcf;
+  --accent: #1d4f91;
+  --accent-soft: #eef2f8;
+  --tile: #f1ece2;
+  --hover: #f2eee5;
+  --ok: #2f7a4f;
+  --warn: #a97612;
+  --measure: 68ch;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14120e;
+    --ink: #ece7dc;
+    --muted: #a29a89;
+    --line: #2c2822;
+    --accent: #8ab4ec;
+    --accent-soft: #1b2230;
+    --tile: #e9e3d6;
+    --hover: #1d1a14;
+    --ok: #7cc39a;
+    --warn: #d8b45f;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* A class that sets display (like .grid) outranks the UA rule for [hidden], which silently
+   leaves a "hidden" grid on screen. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 16px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+.wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+header.site {
+  border-bottom: 1px solid var(--line);
+}
+
+header.site .wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+
+.brand {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+header.site nav {
+  display: flex;
+  gap: 18px;
+  font-size: 12.5px;
+}
+
+header.site nav a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+header.site nav a:hover {
+  color: var(--accent);
+}
+
+/* Class beats the element selector: main also carries .wrap, whose horizontal padding would
+   otherwise override this block's vertical spacing entirely. */
+main.wrap {
+  padding: 40px 24px 72px;
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: 30px;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  font-weight: 650;
+}
+
+.lead {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.7;
+  max-width: var(--measure);
+}
+
+.crumbs {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--accent);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.meta .tag {
+  color: var(--ink);
+}
+
+h2 {
+  margin: 40px 0 14px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* The meta line already closes the header block with a rule; a second one 40px below it reads
+   as an empty box. */
+main > h2:first-of-type {
+  margin-top: 30px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+h3 {
+  margin: 22px 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+p {
+  margin: 0 0 14px;
+  max-width: var(--measure);
+}
+
+ol.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+}
+
+ol.steps li {
+  counter-increment: step;
+  position: relative;
+  margin: 0 0 16px;
+  padding-left: 34px;
+  max-width: var(--measure);
+}
+
+ol.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.step-action {
+  display: block;
+}
+
+.step-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th {
+  padding: 0 14px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+td {
+  padding: 11px 14px 11px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+td:first-child {
+  width: 36%;
+}
+
+/* The next section's heading already draws a rule; keeping the table's last row border makes
+   an empty band between two hairlines. */
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Format names are short and wrapping one in the middle ("加密格 / 式") reads as a typo. */
+td:nth-child(2) {
+  white-space: nowrap;
+}
+
+ul.plain {
+  margin: 0;
+  padding-left: 18px;
+  max-width: var(--measure);
+}
+
+ul.plain li {
+  margin: 0 0 10px;
+}
+
+ul.plain li:last-child {
+  margin-bottom: 0;
+}
+
+.callout {
+  margin: 44px 0 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.callout p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.callout p:last-child {
+  margin-bottom: 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.button:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.sources {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+/* The index ---------------------------------------------------------------- */
+
+/* Sticky: with hundreds of apps the grid is long, and the search box is the way back to a
+   name. It stays put while the grid scrolls under it. */
+.search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 22px -24px 0;
+  padding: 12px 24px 10px;
+  background: var(--paper);
+}
+
+.search input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.search input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.hint {
+  min-height: 1.4em;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+#results {
+  margin-top: 16px;
+}
+
+#results > h2 {
+  margin: 0 0 10px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+#results > h2 .count {
+  margin-left: 8px;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cell {
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  height: 100%;
+  padding: 16px 8px 14px;
+  border-radius: 12px;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.14s ease;
+}
+
+.card:hover {
+  background: var(--hover);
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  background: var(--tile);
+}
+
+.tile img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* The dot carries the colour; the label stays muted so a wall of cards does not turn into
+   a traffic light. The text is what makes it readable without seeing colour. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.status.full i {
+  background: var(--ok);
+}
+
+.status.partial i {
+  background: var(--warn);
+}
+
+.status.none i {
+  opacity: 0.45;
+}
+
+.app-meta {
+  margin: 0;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.empty {
+  margin: 24px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 15.5px;
+  }
+
+  .wrap {
+    padding: 0 18px;
+  }
+
+  main.wrap {
+    padding: 30px 18px 56px;
+  }
+
+  .search {
+    margin: 18px -18px 0;
+    padding: 10px 18px 8px;
+  }
+
+  td:nth-child(2) {
+    white-space: normal;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .lead {
+    font-size: 16px;
+  }
+
+  td:first-child {
+    width: auto;
+  }
+}

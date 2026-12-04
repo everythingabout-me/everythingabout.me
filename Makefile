@@ -3,12 +3,13 @@ SHELL := /bin/bash
 GO ?= go
 EAM = cd backend && $(GO) run ./cmd/eam
 
-.PHONY: install dev server build web-build migrate check check-write test test-pg measure-journal fmt
+.PHONY: install dev server build web-build docs-build migrate check check-write test test-pg measure-journal fmt
 
 # Install dependencies after a fresh clone
 install:
 	cd backend && $(GO) mod download
 	cd web && npm install
+	cd site && npm install
 
 # Development: Go backend + Vite (frontend proxies /api to 8080).
 # APP_ENV is required and has no default (see config.appEnv), so this target — the local
@@ -27,13 +28,36 @@ server:
 	$(EAM) server
 
 # Production build: emit web/dist first, then compile bin/eam
-build: web-build
+build: web-build docs-build
 	@mkdir -p bin
 	cd backend && $(GO) build -trimpath -o ../bin/eam ./cmd/eam
 	@echo "→ bin/eam"
 
 web-build:
 	cd web && npm run build
+
+# The public app documentation (site/, Astro). It is a separate build because those pages
+# must be static HTML with no JavaScript required to read them — that is what crawlers and
+# assistants get — and because the content is a dataset with its own schema and quality gate,
+# not another SPA route.
+#
+# It merges into web/dist, so it must run after web-build: Vite empties dist, and a docs tree
+# built first would simply be deleted. The guard below makes that ordering explicit instead of
+# leaving a missing-directory mystery at request time. `make test` runs the build without the
+# merge, so a bad doc fails before anything is deployed.
+docs-build:
+	@if [ ! -d site/node_modules ]; then \
+	  echo "error: site/node_modules is missing; run 'make install' first." >&2; \
+	  exit 1; \
+	fi
+	@if [ ! -f web/dist/index.html ]; then \
+	  echo "error: web/dist is not built; docs are merged into it and Vite empties it. Run 'make web-build' first." >&2; \
+	  exit 1; \
+	fi
+	cd site && npm run build
+	rm -rf web/dist/apps
+	cp -R site/dist/apps web/dist/apps
+	cp site/dist/robots.txt site/dist/sitemap.xml site/dist/llms.txt web/dist/
 
 migrate:
 	$(EAM) migrate
@@ -81,7 +105,17 @@ test:
 	fi; \
 	( cd web && npm run typecheck && npm test ); \
 	frontend=$$?; \
-	if [ "$$status" -ne 0 ] || [ "$$frontend" -ne 0 ]; then exit 1; fi
+	docs=0; \
+	if [ ! -d site/node_modules ]; then \
+	  echo ""; \
+	  echo "error: site/node_modules is missing, so the app docs were not built." >&2; \
+	  echo "       Run 'make install'; a docs build that silently did not happen is the hole this check closes." >&2; \
+	  docs=1; \
+	else \
+	  ( cd site && npm run build ); \
+	  docs=$$?; \
+	fi; \
+	if [ "$$status" -ne 0 ] || [ "$$frontend" -ne 0 ] || [ "$$docs" -ne 0 ]; then exit 1; fi
 
 # Phase 1 measurement for docs/design/journal-entries.md: drives a real move through
 # the settlement path and prints the journal's document write volume, writes per entry

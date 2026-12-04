@@ -125,6 +125,7 @@ session-bound CSRF token.
 |---|---|
 | `backend/` | Go 1.26+. Standard library `net/http` (Go 1.22 routing patterns), pgx, Tencent Cloud COS SDK. |
 | `web/` | React 19 + Vite + React Router (data router / loader). |
+| `site/` | Astro static site for the public app data-export documentation at `/apps` (see below). |
 | `sql/` | Migrations run in filename order. |
 | `email-templates/` | Reference SES verification code email templates, English and Chinese (sign-in / sign-up / email change share one per language). |
 | `docs/` | Design drafts and screenshots. The stream design is in [`docs/design/timeline.md`](docs/design/timeline.md). |
@@ -208,13 +209,49 @@ The key sits directly on the path (`drive/<userID>/Photos/2024/a.jpg`), which me
 - Frontend routes: `/files` (file browser at the root), `/files/<path>` (folder or file detail), `/f/<id>` (stable entry link), `/stream` (timeline, URL only), `/open?url=` (the `web+eam://` handler), `/settings` (General), `/settings/connect`, `/settings/storage`, `/login` (code sign-in, `?mode=password` goes straight to password sign-in); `/` redirects to `/files`, and old `/drive?path=...`, `/account` and `/connect` URLs redirect too
 - **Addresses outside the browser**: `web+eam:///files/<path>` is what a browser can register (Settings → Connect → Register; the HTML rule only allows custom schemes that start with `web+`), and `eam:///files/<path>` needs a native bundle because the OS resolves schemes through LaunchServices, not a web page. [scripts/eam-scheme](scripts/eam-scheme/README.md) builds that bundle for macOS
 
+## Public app documentation (`/apps`)
+
+`/apps` is a public catalogue of "how do I get my data out of app X" guides, one page per app, built by
+`site/` (Astro) and served by the same Go process out of `web/dist/apps`.
+
+- **Why a separate build**: the pages exist to be read without JavaScript. Crawlers and assistants mostly
+  do not execute JS, so an SPA route would publish an empty shell under a canonical URL. Astro emits plain
+  HTML, and a doc page ships no client JavaScript at all.
+- **Why it merges into `web/dist`**: one origin, one sitemap, one deploy. `make build` runs Vite first
+  (it empties `dist`) and `docs-build` second, copying `site/dist` over it. `make docs-build` refuses to run
+  before `web/dist` exists rather than producing a tree the next build deletes.
+- **One file per app**: `site/src/content/apps/<slug>.md`. The frontmatter is the document model — steps,
+  outputs, gotchas, sources, `updatedAt`, `exportability` (`full` / `partial` / `none`) and `icon` — and the
+  HTML page, the Markdown twin (`/apps/<slug>.md`), the HowTo JSON-LD, `llms.txt` and `sitemap.xml` are all
+  rendered from it, so they cannot disagree.
+- **One page per app, not one per export route**: Gmail, Google 相册, Google 云端硬盘, Google 日历 and
+  YouTube each have their own page although all five are the same Takeout flow. People look for the app they
+  used; the shared route is a fact inside each page, not the unit of the catalogue. `related:` links the
+  family without ranking the route above the app.
+- **Icons** come from [thesvg](https://thesvg.org): `scripts/icons.mjs` resolves each doc's `icon` name to
+  `public/apps/icons/<icon>.svg` and fails the build when the package does not have it. White-only marks fall
+  back to the package's `mono` variant, because the tile behind every icon is light in both themes.
+- **The build is the quality gate**: the zod schema rejects a doc without steps, outputs, a gotcha or a
+  source, and a doc that lists a platform with no step written for it; `site/src/lib/catalog.ts` fails the build on two docs with the same step list or a clashing name
+  or alias, and warns when one step text is reused across five or more docs. That is what keeps a few
+  thousand pages from being one page with the names swapped — the pattern search engines treat as scaled
+  content abuse.
+- **Search**: `/apps/` searches `/apps/search.json`, a flat index of every doc's steps, outputs and
+  gotchas built from the same collection and fetched on the first keystroke. It matches the Chinese name,
+  the English aliases (`gmail`, `photos`, `drive`), pinyin in the three shapes people type (`beiwanglu`,
+  `bei wang lu`, `bwl` — generated at build from name and aliases only) and the body text. It is one file on purpose —
+  no search service, and no runtime dependency on Go — but the build logs its size (about 1 KB per doc);
+  past a few megabytes it should be sharded by category instead of grown.
+- **Writing a doc**: `cd site && npm run dev` previews at :4321 (the SPA's dev server does not serve
+  `/apps`). `make test` builds the site too, so a bad doc fails before a deploy.
+
 ## Getting started
 
-Prerequisites: **Go 1.26+**, **Node 20.19+** (only for building the frontend), and a Postgres.
+Prerequisites: **Go 1.26+**, **Node 22.23+** (for building the frontend and the docs site), and a Postgres.
 
 ```bash
 cp .env.example .env      # fill in DATABASE_URL / APP_SECRET / selected storage backend (APP_ENV is pre-set to development)
-make install              # go mod download + frontend npm install
+make install              # go mod download + npm install (web and site)
 make migrate              # create tables: nodes / users / sessions / email_codes
 make check                # self-check: database / selected storage / mail configuration
 make dev                  # backend :8080 + frontend :5173 (/api is proxied)
@@ -575,11 +612,11 @@ invalidate restored checkpoints. See the
 
 | Target | What it does |
 |---|---|
-| `make install` | Install dependencies the first time (Go modules + frontend npm) |
+| `make install` | Install dependencies the first time (Go modules + frontend and docs npm) |
 | `make dev` | Start the Go backend and Vite together |
-| `make build` | Build the frontend + compile `bin/eam` |
+| `make build` | Build the frontend, merge the docs site into `web/dist`, compile `bin/eam` |
 | `make migrate` / `make check` / `make check-write` | Map to `eam migrate` / `eam doctor` |
-| `make test` | Go tests + frontend typecheck and behavior tests |
+| `make test` | Go tests + frontend typecheck and behavior tests + the docs build (schema and quality gate) |
 
 ## Known tradeoffs
 
