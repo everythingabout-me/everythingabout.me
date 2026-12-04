@@ -125,7 +125,6 @@ header.site .inner {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-left: 6px;
 }
 
 .site-nav a {

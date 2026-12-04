@@ -1,4 +1,4 @@
-/* One top bar for every page and session state: brand, the app-docs link, and the account
+/* One top bar for every page and session state: brand, the export-guides link, and the account
    slot. Only the account slot's content and the brand's destination change with the session;
    the geometry, type and hairlines do not. */
 
@@ -111,12 +111,12 @@
   }
 }
 
-/* One docs link, next to the brand rather than under it, so every bar stays a single row. */
+/* One secondary link, grouped with the account slot on the right. It used to sit next to the
+   wordmark, where it read as the second half of the title; the brand is now alone on the left. */
 .nav {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-left: 6px;
   min-width: 0;
 }
 
@@ -157,8 +157,8 @@
   color: var(--text);
 }
 
-/* Below this the wordmark, the docs link and the account slot cannot coexist; the wordmark
-   wins because it says what the page is. The docs link is still in the footer, and on the
+/* Below this the wordmark, the export-guides link and the account slot cannot coexist; the wordmark
+   wins because it says what the page is. The link is still in the footer, and on the
    docs pages in the crumbs. */
 @media (max-width: 380px) {
   .nav {

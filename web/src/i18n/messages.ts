@@ -132,7 +132,7 @@ const en = {
   "nav.accountSettingsFor": "Account settings: {email}",
   "nav.home": "Back to home",
   "nav.public": "Public pages",
-  "nav.appDocs": "App docs",
+  "nav.exportGuides": "Export guides",
   "nav.signIn": "Sign in",
 
   "home.kicker": "A personal data foundation",
@@ -726,7 +726,7 @@ const zh: Record<MessageKey, string> = {
   "nav.accountSettingsFor": "账户设置：{email}",
   "nav.home": "回到首页",
   "nav.public": "公开页面",
-  "nav.appDocs": "App 文档",
+  "nav.exportGuides": "导出指南",
   "nav.signIn": "登录",
 
   "home.kicker": "个人数据基座",

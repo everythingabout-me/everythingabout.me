@@ -6,7 +6,7 @@ import styles from "./AppHeader.module.css";
 
 /**
  * The one top bar, on every page and in every session state. The shell is always the same —
- * brand, the app-docs link, the account slot — and only two things change with the session:
+ * brand, the export-guides link, the account slot — and only two things change with the session:
  *
  *   - signed in: the brand is the drive root (`/files/`) and the slot is the account chip;
  *   - signed out: the brand is the public home (`/`) and the slot is the sign-in link.
@@ -14,7 +14,7 @@ import styles from "./AppHeader.module.css";
  * `showAction={false}` is for the sign-in page, where a "sign in" button next to the form is
  * noise; the bar is otherwise identical, so the page still reads as the same site.
  *
- * The docs link is a plain <a>: `/apps` is the static Astro build, not an SPA route, so a
+ * The export-guides link is a plain <a>: `/apps` is the static Astro build, not an SPA route, so a
  * React Router <Link> would fall through to the catch-all instead of loading the document.
  */
 export function AppHeader({
@@ -32,13 +32,13 @@ export function AppHeader({
           <span className={styles.brandText}>{t("app.name")}</span>
         </Link>
 
+        <div className={styles.spacer} />
+
         <nav className={styles.nav} aria-label={t("nav.public")}>
           <a className={styles.navLink} href="/apps/">
-            {t("nav.appDocs")}
+            {t("nav.exportGuides")}
           </a>
         </nav>
-
-        <div className={styles.spacer} />
 
         {user ? (
           <AccountLink user={user} />
