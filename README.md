@@ -259,8 +259,9 @@ about the tree is published by this change.
   `bei wang lu`, `bwl` — generated at build from name and aliases only) and the body text. It is one file on purpose —
   no search service, and no runtime dependency on Go — but the build logs its size (about 1 KB per doc);
   past a few megabytes it should be sharded by category instead of grown.
-- **Writing a doc**: `cd site && npm run dev` previews at :4321 (the SPA's dev server does not serve
-  `/apps`). `make test` builds the site too, so a bad doc fails before a deploy.
+- **Writing a doc**: `make dev` runs the docs dev server with the app and proxies `/apps` from the
+  SPA, so `/apps/` is live at :5173 and a saved doc shows on the next refresh; `cd site && npm run dev`
+  alone previews at :4321. `make test` builds the site too, so a bad doc fails before a deploy.
 
 ## Getting started
 
@@ -271,7 +272,7 @@ cp .env.example .env      # fill in DATABASE_URL / APP_SECRET / selected storage
 make install              # go mod download + npm install (web and site)
 make migrate              # create tables: nodes / users / sessions / email_codes
 make check                # self-check: database / selected storage / mail configuration
-make dev                  # backend :8080 + frontend :5173 (/api is proxied)
+make dev                  # backend :8080 + frontend :5173 + docs on :4321 (/apps is proxied)
 ```
 
 Open http://127.0.0.1:5173, enter your email, and receive a code; the first verification creates the account
@@ -630,7 +631,7 @@ invalidate restored checkpoints. See the
 | Target | What it does |
 |---|---|
 | `make install` | Install dependencies the first time (Go modules + frontend and docs npm) |
-| `make dev` | Start the Go backend and Vite together |
+| `make dev` | Start the Go backend, Vite and the docs dev server (Vite proxies `/api` to 8080 and `/apps` to the docs on 4321) |
 | `make build` | Build the frontend, merge the docs site into `web/dist`, compile `bin/eam` |
 | `make migrate` / `make check` / `make check-write` | Map to `eam migrate` / `eam doctor` |
 | `make test` | Go tests + frontend typecheck and behavior tests + the docs build (schema and quality gate) |

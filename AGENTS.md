@@ -101,14 +101,14 @@ Cloud sub-account key pair.
 cp .env.example .env    # fill in DATABASE_URL / COS_*; never commit .env
 make install            # go mod download + npm install (web and site)
 make migrate            # apply pending sql/*.sql migrations in filename order
-make dev                # backend :8080 + Vite :5173 (/api is proxied)
+make dev                # backend :8080 + Vite :5173 + docs :4321 (/api and /apps are proxied)
 ```
 
 Common commands:
 
 | Command | What it does | External dependencies |
 |---|---|---|
-| `make dev` | Run the Go backend and Vite together | Postgres + COS |
+| `make dev` | Run the Go backend, Vite and the Astro docs dev server; Vite proxies `/api` to 8080 and `/apps` to the docs on 4321 | Postgres + COS |
 | `make server` | Backend only (also serves the frontend if `web/dist` exists) | Same |
 | `make build` | Build `web/dist`, merge the docs site into it, then compile `bin/eam` | None (needs node_modules) |
 | `make test` | `go test ./...` + `tsc --noEmit` + the docs build; Postgres-backed tests skip and are counted | None |

@@ -11,7 +11,8 @@ install:
 	cd web && npm install
 	cd site && npm install
 
-# Development: Go backend + Vite (frontend proxies /api to 8080).
+# Development: Go backend + Vite + the Astro docs. Vite proxies /api to 8080 and /apps to
+# the docs dev server on 4321, so the homepage link works without a production build.
 # APP_ENV is required and has no default (see config.appEnv), so this target — the local
 # entry point — supplies development. An exported APP_ENV still wins, so a developer can
 # deliberately run production semantics; nothing here touches a deployed host, which runs
